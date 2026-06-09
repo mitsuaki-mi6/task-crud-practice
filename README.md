@@ -1,119 +1,65 @@
-# API開発スターターキット (Tutorial 13)
+# task-crud-practice
 
-このリポジトリは、API開発カリキュラム（Tutorial 13）のハンズオンで使用するスターターキットです。
-Laravel 10.x と Laravel Sail (Docker) を使用した開発環境が構築されています。
+## 概要
+COACHTECH 教材「11-2-8: ハンズオン - タスク管理APIのCRUD実装」で作成した成果物です。
+- 1.当初開発
+  - CRUDメソッド「TaskController.php」の実装
+  - ルーティング「api.php」の実装
+- 2.追加開発
+  - バリデーションの共通化（StoreTaskRequest.php、UpdateTaskRequest.php）の実装
+  - レスポンス整形の共通化（TaskResource.php）の実装
+  - CRUDメソッド「TaskController.php」の修正
 
-## ✅ 前提条件
+## 使用技術
+- PHP 8.5.5
+- Laravel Framework 10.50.0
+- Laravel Sail / Docker（開発環境）
+- REST API（CRUD）
+- API Resources、FormRequest（バリデーション）
+- Postman
 
-* **Docker Desktop** がインストールされ、起動していること。
-* **Git** がインストールされていること。
+## 学んだこと
+- タスク管理API、CRUD操作の実装。
+- HTTPメソッドとステータスコードの関係
+- Postmanを使ったリクエストの送信とレスポンスの確認
+- 既開発に対しての変更対応とその確認
 
-## 🚀 環境構築手順
+## 動作確認
+- Postmanでの動作確認
+  - メソッド、URL、Headers（POST、PUT時）を変更して、ステータスコードとレスポンス内容を確認
+  - 確認結果詳細は「動作確認のスクショ」を参照ください
 
-ターミナル（Windowsの場合はWSL2またはGit Bash推奨）を開き、以下の手順で環境を構築してください。
+## 動作確認のスクショ
+- ファイル名の（丸数字）_1が最初の開発確認結果、（丸数字）_2が追加開発結果となっています。
 
-### 1. リポジトリのクローン
-まずはプロジェクトをローカルにダウンロードします。
+<details>
+<summary>📸 テスト実行結果のスクリーンショット（クリックで展開）</summary>
 
-```bash
-git clone https://github.com/coachtech-material/laravel-api-starter-forTutorial13.git
-cd laravel-api-starter-forTutorial13
-```
+#### 一覧取得結果
+![一覧取得結果 1](test-evidence/①_1_11-2-8_ハンズオン_一覧取得結果.png)
+![一覧取得結果 2](test-evidence/①_2_11-2-8_ハンズオン_一覧取得結果.png)
 
-### 2. 依存パッケージのインストール
+#### タスク作成結果
+![タスク作成結果 1](test-evidence/②_1_11-2-8_ハンズオン_タスク作成結果.png)
+![タスク作成結果 2](test-evidence/②_2_11-2-8_ハンズオン_タスク作成結果.png)
 
-Dockerを使用してComposerパッケージをインストールします。ローカルにPHPやComposerがなくても実行可能です。
+#### タスク詳細結果
+![タスク詳細結果 1](test-evidence/③_1_11-2-8_ハンズオン_タスク詳細結果.png)
+![タスク詳細結果 2](test-evidence/③_2_11-2-8_ハンズオン_タスク詳細結果.png)
 
-**Mac / Linux の場合:**
+#### タスクの更新結果
+![タスクの更新結果 1](test-evidence/④_1_11-2-8_ハンズオン_タスクの更新結果.png)
+![タスクの更新結果 2](test-evidence/④_2_11-2-8_ハンズオン_タスクの更新結果.png)
 
-```bash
-docker run --rm \
-    -u "$(id -u):$(id -g)" \
-    -v "$(pwd):/var/www/html" \
-    -w /var/www/html \
-    laravelsail/php82-composer:latest \
-    composer install --ignore-platform-reqs
-```
+#### タスクの削除結果
+![タスクの削除結果 1](test-evidence/⑤_1_11-2-8_ハンズオン_タスクの削除結果.png)
+![タスクの削除結果 2](test-evidence/⑤_2_11-2-8_ハンズオン_タスクの削除結果.png)
 
-**Windows (PowerShell) の場合:**
+#### バリデーションエラー
+![バリデーションエラー 1](test-evidence/⑥_1_11-2-8_ハンズオン_バリデーションエラー.png)
+![バリデーションエラー 2](test-evidence/⑥_2_11-2-8_ハンズオン_バリデーションエラー.png)
 
-```powershell
-docker run --rm `
-    -v "${PWD}:/var/www/html" `
-    -w /var/www/html `
-    laravelsail/php82-composer:latest `
-    composer install --ignore-platform-reqs
-```
+#### 存在しないタスク
+![存在しないタスク](test-evidence/⑦_2_11-2-8_存在しないタスク.png)
 
-### 3. 環境設定ファイルの作成
-
-`.env.example` をコピーして `.env` ファイルを作成します。
-
-```bash
-cp .env.example .env
-```
-
-### 4. Docker環境の起動 (Laravel Sail)
-
-コンテナを起動します。初回はイメージのビルドに数分かかる場合があります。
-
-```bash
-./vendor/bin/sail up -d
-```
-
-### 5. アプリケーションキーの生成
-
-Laravelの暗号化キーを生成します。
-
-```bash
-./vendor/bin/sail artisan key:generate
-```
-
-### 6. データベースの準備 (マイグレーション & シーダー)
-
-テーブルを作成し、テストデータを投入します。
-
-```bash
-./vendor/bin/sail artisan migrate:fresh --seed
-```
-
-### 7. 動作確認
-
-ブラウザで以下のURLにアクセスしてください。LaravelのWelcomeページが表示されれば構築完了です。
-
-* URL: http://localhost
-
----
-
-## 📝 開発のヒント
-
-### テストユーザーについて
-
-シーダー (`UserSeeder`) により、以下のテストユーザーが自動的に作成されています。認証機能は実装されていませんが、タスクの所有者 (`user_id`) としてこのIDを使用します。
-
-* **User ID**: `1`
-* **Name**: `Test User`
-* **Email**: `test@example.com`
-
-### サンプルタスクについて
-
-シーダー (`TaskSeeder`) により、テストユーザー（ID: 1）に紐づくサンプルタスクが5件作成されています。
-
-### 開発フロー
-
-Tutorial 13のハンズオンでは、主に以下のファイルを編集・作成します。
-
-1. **ルーティング**: `routes/api.php`
-2. **コントローラー**: `app/Http/Controllers/Api/` (新規作成)
-3. **APIリソース**: `app/Http/Resources/` (新規作成)
-
-### よく使うコマンド
-
-* **コンテナの起動**: `./vendor/bin/sail up -d`
-* **コンテナの停止**: `./vendor/bin/sail down`
-* **Artisanコマンド**: `./vendor/bin/sail artisan ...`
-* **ログの確認**: `./vendor/bin/sail logs -f`
-
-### APIテストツール
-
-本カリキュラムでは、VSCode拡張機能の **Thunder Client** を使用して動作確認を行います。
+</details>
